@@ -68,14 +68,14 @@ header .tagline{font-size:12px;color:var(--dusty-blue);letter-spacing:.12em;text
 .cp-prefill{background:#fff;border:1px solid var(--dusty-blue);border-radius:8px;padding:12px 16px;margin:12px 0;}
 .cp-prefill .cp-result{margin:0 0 10px;}
 .cp-prefill button{padding:8px 16px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--charcoal);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;}
-.cp-scale{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.cp-scale{margin-top:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
 .cp-zone{border-radius:5px;padding:7px 8px;text-align:center;font-size:11px;line-height:1.4;opacity:.75;border:2px solid transparent;}
 .cp-zone.active{opacity:1;border-color:currentColor;}
 .cp-zone strong{display:block;font-size:14px;margin-bottom:2px;}
 .z-red{background:#FDECEA;color:#8B2E2E;}
 .z-orange{background:#FEF3E2;color:#7A4A0A;}
 .z-yellow{background:#FEFCE8;color:#6B5500;}
-.z-green{background:#EDFBF3;color:#1A5C38;}
+.z-green{background:#EDFBF3;color:#1A5C38;} .z-teal{background:#E3F4EF;color:#0F5A45;}
 .sebq-item{background:var(--section-bg);border-radius:6px;padding:12px 14px;margin-bottom:8px;}
 .req{color:var(--gold);margin-left:2px;}
 .hint{font-size:12px;color:var(--mid);margin-top:4px;}
@@ -267,6 +267,7 @@ body{padding-top:52px;}
       <div class="cp-zone z-orange" id="zone1"><strong data-i="z1_range"></strong><span data-i="z1_label"></span></div>
       <div class="cp-zone z-yellow" id="zone2"><strong data-i="z2_range"></strong><span data-i="z2_label"></span></div>
       <div class="cp-zone z-green" id="zone3"><strong data-i="z3_range"></strong><span data-i="z3_label"></span></div>
+      <div class="cp-zone z-teal" id="zone4"><strong data-i="z4_range"></strong><span data-i="z4_label"></span></div>
     </div>
   </div>
 </div>
@@ -504,10 +505,7 @@ fr: {
   icr_prefilled:"Résultat reçu de votre test : ",
   icr_prefilled_note:"Vous venez de faire le test : pas besoin de le refaire.",
   icr_redo:"Refaire la mesure",
-  z0_range:"moins de 10 s", z0_label:"Zone de faible confort",
-  z1_range:"10 à 20 s", z1_label:"Zone de confort à développer",
-  z2_range:"20 à 40 s", z2_label:"Zone de confort intermédiaire",
-  z3_range:"plus de 40 s", z3_label:"Zone de confort élevée",
+  z0_range:"moins de 10 s", z0_label:"Palier 1",   z1_range:"10 à 19 s", z1_label:"Palier 2",   z2_range:"20 à 29 s", z2_label:"Palier 3",   z3_range:"30 à 39 s", z3_label:"Palier 4",   z4_range:"40 s et plus", z4_label:"Palier 5",
   s3_title:"Recevez vos résultats en trois piliers",
   s3_sub:"Il reste quelques questions courtes, puis vos résultats s'afficheront.",
   lbl_prenom:"Prénom", lbl_email:"Adresse courriel", ph_prenom:"Prénom",
@@ -611,10 +609,7 @@ en: {
   icr_prefilled:"Result received from your test: ",
   icr_prefilled_note:"You just took the test: no need to do it again.",
   icr_redo:"Measure again",
-  z0_range:"under 10 s", z0_label:"Low comfort zone",
-  z1_range:"10 to 20 s", z1_label:"Comfort zone to develop",
-  z2_range:"20 to 40 s", z2_label:"Intermediate comfort zone",
-  z3_range:"over 40 s", z3_label:"High comfort zone",
+  z0_range:"under 10 s", z0_label:"Level 1",   z1_range:"10 to 19 s", z1_label:"Level 2",   z2_range:"20 to 29 s", z2_label:"Level 3",   z3_range:"30 to 39 s", z3_label:"Level 4",   z4_range:"40 s or more", z4_label:"Level 5",
   s3_title:"Receive your three-pillar results",
   s3_sub:"A few short questions remain, then your results will appear.",
   lbl_prenom:"First name", lbl_email:"Email address", ph_prenom:"First name",
@@ -766,12 +761,12 @@ document.getElementById('lang-btn').addEventListener('click',function(){
 
 // ---------- Chronomètre ICR ----------
 var lastICR=null;
-function zoneIndex(s){return s<10?0:(s<20?1:(s<=40?2:3));}
+function zoneIndex(s){return s<10?0:(s<20?1:(s<30?2:(s<40?3:4)));}
 function showICR(s){
   var z=zoneIndex(s);
   document.getElementById('icr_warn').textContent=(s<3)?t('icr_short'):((s>60)?t('icr_long'):'');
   document.getElementById('icr_result').textContent=t('icr_result_pre')+s.toFixed(1)+' s · '+t('z'+z+'_label');
-  for(var k=0;k<4;k++){document.getElementById('zone'+k).classList.toggle('active',k===z);}
+  for(var k=0;k<5;k++){document.getElementById('zone'+k).classList.toggle('active',k===z);}
 }
 (function(){
   var t0=0,iv=null;
@@ -785,7 +780,7 @@ function showICR(s){
     b1.disabled=true;b2.disabled=false;
     document.getElementById('icr_result').textContent='';
     document.getElementById('icr_warn').textContent='';
-    for(var k=0;k<4;k++)document.getElementById('zone'+k).classList.remove('active');
+    for(var k=0;k<5;k++)document.getElementById('zone'+k).classList.remove('active');
   };
   b2.onclick=function(){
     clearInterval(iv);iv=null;
@@ -798,7 +793,7 @@ function showICR(s){
     clearInterval(iv);iv=null;d.textContent='0.0';hid.value='';lastICR=null;
     document.getElementById('icr_result').textContent='';
     document.getElementById('icr_warn').textContent='';
-    for(var k=0;k<4;k++)document.getElementById('zone'+k).classList.remove('active');
+    for(var k=0;k<5;k++)document.getElementById('zone'+k).classList.remove('active');
     b2.disabled=true;refresh();
     document.getElementById('bilan-form').dispatchEvent(new Event('change',{bubbles:true}));
   };
@@ -954,7 +949,7 @@ function renderResults(r){
   }
 
   var z=zoneIndex(r.icr);
-  h+='<div class="res-sec"><h3>'+t('res_icr')+'</h3><div class="icr-big">'+r.icr.toFixed(1)+' <span style="font-size:15px;font-weight:400;">'+t('res_seconds')+'</span></div><div class="cp-zone '+['z-red','z-orange','z-yellow','z-green'][z]+' active" style="display:inline-block;margin-top:8px;padding:8px 14px;font-size:13px;">'+t('z'+z+'_label')+'</div></div>';
+  h+='<div class="res-sec"><h3>'+t('res_icr')+'</h3><div class="icr-big">'+r.icr.toFixed(1)+' <span style="font-size:15px;font-weight:400;">'+t('res_seconds')+'</span></div><div class="cp-zone '+['z-red','z-orange','z-yellow','z-green','z-teal'][z]+' active" style="display:inline-block;margin-top:8px;padding:8px 14px;font-size:13px;">'+t('z'+z+'_label')+'</div></div>';
 
   h+='<div class="res-sec"><h3>'+t('res_exercise')+'</h3><div class="ex-title">'+t('ex_'+r.priority+'_t')+'</div><ol class="ex-list">';
   T[LANG]['ex_'+r.priority].forEach(function(s){h+='<li>'+s+'</li>';});
